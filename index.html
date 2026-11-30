@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
   <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script defer src="js/words.js?v=13"></script>
-  <script defer src="js/sounds.js?v=13"></script>
-  <script defer src="js/multiplayer.js?v=13"></script>
-  <script defer src="js/app.js?v=13"></script>
+  <script defer src="js/words.js?v=14"></script>
+  <script defer src="js/sounds.js?v=14"></script>
+  <script defer src="js/multiplayer.js?v=14"></script>
+  <script defer src="js/app.js?v=14"></script>
 </head>
 <body>
   <div class="bg-blobs" aria-hidden="true">
@@ -101,9 +101,9 @@
 
       <div class="lobby-grid">
         <!-- Sol: Profil & Ayarlar -->
-        <div class="lobby-col">
+        <div class="lobby-col lobby-col-left">
           <div class="card profile-card">
-            <div class="section-title">👋 Önce Karakterini ve Adını Seç!</div>
+            <div class="section-title"><span class="wizard-step-num">1</span><span>👋 Önce Karakterini ve Adını Seç!</span></div>
             <div class="profile-row">
               <div id="avatar-picker" class="avatar-picker"></div>
               <input id="player-name-input" class="text-input" type="text" maxlength="16" value="Elif" placeholder="Adını yaz..." />
@@ -111,10 +111,11 @@
           </div>
 
           <div class="card settings-card">
+            <div class="wizard-only-head"><span class="wizard-step-num step-2">2</span><span>🎯 Nasıl Oynayalım?</span></div>
             <div class="mode-tabs">
-              <button type="button" id="mode-host" class="mode-tab active">👑 Oda Kur (Kurucu)</button>
-              <button type="button" id="mode-join" class="mode-tab">🎟️ Odaya Katıl (Misafir)</button>
-              <button type="button" id="mode-solo" class="mode-tab">🤖 Bota Karşı (Tek)</button>
+              <button type="button" id="mode-host" class="mode-tab mode-tab-host active">👑 Oda Kur (Kurucu)</button>
+              <button type="button" id="mode-join" class="mode-tab mode-tab-join">🎟️ Odaya Katıl (Misafir)</button>
+              <button type="button" id="mode-solo" class="mode-tab mode-tab-solo">🤖 Bota Karşı (Tek)</button>
             </div>
 
             <!-- KURUCU PANELİ: Sadece kendi oda kodunu paylaşır -->
@@ -222,10 +223,10 @@
         </div>
 
         <!-- Sağ: Odadaki Oyuncular & Başlat -->
-        <div class="lobby-col">
+        <div class="lobby-col lobby-col-right">
           <div class="card players-card">
             <div class="section-title" style="margin-bottom:2px;">
-              <span>🎉 Odadaki Oyuncular</span>
+              <span style="display:inline-flex;align-items:center;gap:8px;"><span class="wizard-step-num step-3">3</span>🎉 Odadaki Oyuncular</span>
               <span id="lobby-role-pill" class="pill pill-amber">👑 Rolün: Kurucu</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">

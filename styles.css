@@ -1525,39 +1525,135 @@ h1, h2, h3, .font-display {
   flex-wrap: wrap;
 }
 
-/* ================= 4 DİNAMİK OYUN TEMASI ================= */
+/* Sihirbaz adım numaraları (sadece wizard temasında görünür) */
+.wizard-step-num, .wizard-only-head {
+  display: none;
+}
 
-/* TEMA 1: 🎪 OYUN PARKI */
+/* ================= 4 DİNAMİK OYUN TEMASI & ÖZGÜN SAYFA DÜZENLERİ ================= */
+
+/* ---- TASARIM 1: 🎪 BÜYÜK OYUN KAPILARI (MERKEZ ODAKLI 3 DEV KAPI) ---- */
 body[data-theme="park"] {
   background: linear-gradient(155deg, #E0F2FE 0%, #FFF9EC 52%, #FCE7F3 100%);
 }
+body[data-theme="park"] .profile-card {
+  border-radius: 999px;
+  padding: 10px 20px;
+  border: 3px solid #38BDF8;
+  box-shadow: 0 5px 0 #BAE6FD;
+}
+body[data-theme="park"] .profile-card .section-title {
+  display: none;
+}
+body[data-theme="park"] .mode-tabs {
+  gap: 12px;
+}
+body[data-theme="park"] .mode-tab {
+  min-height: 68px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 22px;
+  border-width: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+body[data-theme="park"] .mode-tab-host {
+  background: #FEF9C3;
+  border-color: #F59E0B;
+  color: #92400E;
+  box-shadow: 0 5px 0 #FDE047;
+}
+body[data-theme="park"] .mode-tab-host.active {
+  background: #FFD23F;
+  border-color: #D97706;
+  color: #1E293B;
+  box-shadow: 0 6px 0 #B45309;
+  transform: translateY(-2px);
+}
+body[data-theme="park"] .mode-tab-join {
+  background: #E0F2FE;
+  border-color: #38BDF8;
+  color: #0369A1;
+  box-shadow: 0 5px 0 #BAE6FD;
+}
+body[data-theme="park"] .mode-tab-join.active {
+  background: #38BDF8;
+  border-color: #0284C7;
+  color: #FFFFFF;
+  box-shadow: 0 6px 0 #0369A1;
+  transform: translateY(-2px);
+}
+body[data-theme="park"] .mode-tab-solo {
+  background: #DCFCE7;
+  border-color: #4ADE80;
+  color: #15803D;
+  box-shadow: 0 5px 0 #BBF7D0;
+}
+body[data-theme="park"] .mode-tab-solo.active {
+  background: #2ECC71;
+  border-color: #16A34A;
+  color: #FFFFFF;
+  box-shadow: 0 6px 0 #15803D;
+  transform: translateY(-2px);
+}
 
-/* TEMA 2: 📓 KARELİ DEFTER */
+/* ---- TASARIM 2: 📓 KARELİ DEFTER (OKUL DEFTERİ + KIRMIZI KENAR + POST-İT KOD) ---- */
 body[data-theme="notebook"] {
   background-color: #FFFDF7;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+    linear-gradient(to right, rgba(148, 163, 184, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.24) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 body[data-theme="notebook"] .bg-blobs { display: none; }
+body[data-theme="notebook"] #screen-lobby .lobby-grid {
+  position: relative;
+  padding-left: 26px;
+  border-left: 3px solid rgba(244, 63, 94, 0.45);
+}
 body[data-theme="notebook"] .card {
   background: rgba(255, 255, 255, 0.94);
-  border-color: #93C5FD;
-  box-shadow: 0 5px 0 rgba(147, 197, 253, 0.45);
+  border: 2px dashed #93C5FD;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(147, 197, 253, 0.35);
+}
+body[data-theme="notebook"] .top-bar {
+  border-style: solid;
+  border-bottom: 3px dashed #93C5FD;
+}
+body[data-theme="notebook"] .brand-title {
+  color: #1E3A8A;
 }
 body[data-theme="notebook"] .room-code-strip {
   background: #FEF08A;
-  border-color: #EAB308;
-  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.22);
+  border: 2.5px solid #EAB308;
+  border-radius: 12px;
+  transform: rotate(-0.8deg);
+  box-shadow: 4px 6px 0 rgba(202, 138, 4, 0.28);
+}
+body[data-theme="notebook"] .mode-tab.active {
+  background: #1D4ED8;
+  border-color: #1D4ED8;
+  box-shadow: 0 3px 0 #1E3A8A;
+}
+body[data-theme="notebook"] .start-card {
+  background: #F0FDF4;
+  border: 2.5px dashed #16A34A;
+  box-shadow: 0 5px 0 #BBF7D0;
 }
 
-/* TEMA 3: 🚀 UZAY ARENASI (KAHOOT TARZI PARLAK GECE) */
+/* ---- TASARIM 3: 🚀 UZAY ARENASI (KAHOOT TARZI PARLAK GECE KOKPİTİ) ---- */
 body[data-theme="space"] {
   background: radial-gradient(circle at 20% 15%, #4C1D95 0%, #1E1B4B 55%, #0F172A 100%);
   color: #F8FAFC;
 }
 body[data-theme="space"] .bg-blobs { opacity: 0.2; }
+body[data-theme="space"] #screen-lobby .lobby-grid {
+  grid-template-columns: 1.55fr 0.95fr;
+}
 body[data-theme="space"] .card,
 body[data-theme="space"] .timer-card {
   background: rgba(30, 27, 75, 0.82);
@@ -1617,8 +1713,9 @@ body[data-theme="space"] .preset-meta { color: #C4B5FD; }
 body[data-theme="space"] .room-code-strip {
   background: rgba(255, 210, 63, 0.16);
   border-color: #FFD23F;
+  box-shadow: 0 0 22px rgba(255, 210, 63, 0.18);
 }
-body[data-theme="space"] .room-code-big { color: #FEF08A; }
+body[data-theme="space"] .room-code-big { color: #FEF08A; letter-spacing: 6px; font-size: 30px; }
 body[data-theme="space"] .join-strip {
   background: rgba(56, 189, 248, 0.16);
   border-color: #38BDF8;
@@ -1654,13 +1751,67 @@ body[data-theme="space"] .combo-banner {
 }
 body[data-theme="space"] .net-status { color: #7DD3FC; }
 
-/* TEMA 4: 🧭 3 ADIM SİHİRBAZI (FERAH NANE-GÜNEŞ) */
+/* ---- TASARIM 4: 🧭 3 ADIMLI SİHİRBAZ (GERÇEK 3 SÜTUNLU 1 -> 2 -> 3 DÜZENİ!) ---- */
 body[data-theme="wizard"] {
   background: linear-gradient(180deg, #ECFDF5 0%, #FFFBEB 100%);
 }
-body[data-theme="wizard"] .card {
-  border-color: #86EFAC;
-  box-shadow: 0 5px 0 rgba(134, 239, 172, 0.45);
+body[data-theme="wizard"] .wizard-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #0284C7;
+  color: #FFFFFF;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+body[data-theme="wizard"] .wizard-step-num.step-2 { background: #D97706; }
+body[data-theme="wizard"] .wizard-step-num.step-3 { background: #15803D; }
+body[data-theme="wizard"] .wizard-only-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+}
+@media (min-width: 1081px) {
+  body[data-theme="wizard"] #screen-lobby .lobby-grid {
+    grid-template-columns: 0.85fr 1.45fr 1fr;
+    align-items: stretch;
+  }
+  body[data-theme="wizard"] .lobby-col-left {
+    display: contents;
+  }
+  body[data-theme="wizard"] .profile-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-color: #38BDF8;
+    box-shadow: 0 5px 0 #BAE6FD;
+  }
+  body[data-theme="wizard"] .profile-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  body[data-theme="wizard"] .avatar-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+    gap: 10px;
+  }
+  body[data-theme="wizard"] .settings-card {
+    border-color: #F59E0B;
+    box-shadow: 0 5px 0 #FDE68A;
+  }
+  body[data-theme="wizard"] .players-card {
+    border-color: #2ECC71;
+    box-shadow: 0 5px 0 #BBF7D0;
+    flex: 1;
+  }
 }
 
 /* Masaüstünde (1081px+) tüm ekranların kaydırmasız sığması için sıkı dikey kontrol */
