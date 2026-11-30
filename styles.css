@@ -1525,6 +1525,215 @@ h1, h2, h3, .font-display {
   flex-wrap: wrap;
 }
 
+/* ================= 4 ÖZGÜN LOBİ EKRANI STİLLERİ (js/lobby-views.js) ================= */
+.lv-frame {
+  height: 100%;
+  min-height: calc(100dvh - 30px);
+  border-radius: 28px;
+  padding: 20px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.lv-sm-btn { padding: 7px 12px !important; font-size: 13px !important; }
+.lv-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1.5px solid #E2E8F0;
+}
+.lv-player-row.me { background: #EFF6FF; border-color: #38BDF8; }
+.lv-player-row.dark { background: rgba(255,255,255,0.08); border-color: rgba(167,139,250,0.35); color: #FFF; }
+.lv-player-row.dark.me { background: rgba(56,189,248,0.22); border-color: #38BDF8; }
+.lv-player-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.lv-av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
+.lv-pname { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-pstatus { font-size: 11px; font-weight: 700; opacity: 0.72; }
+.lv-pbadge { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 12px; color: #15803D; }
+.lv-player-row.dark .lv-pbadge { color: #FEF08A; }
+.lv-kick-btn { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #CBD5E1; background: #FFF; color: #475569; font-size: 12px; cursor: pointer; }
+
+/* ---- 1. 🎪 OYUN PARKI (BÜYÜK OYUN KAPILARI) ---- */
+.lv-park-frame {
+  background: linear-gradient(155deg, #E0F2FE 0%, #FFF9EC 52%, #FCE7F3 100%);
+  border: 3px solid #FDE68A;
+  box-shadow: 0 12px 32px rgba(30,41,59,0.08);
+  color: #1E293B;
+}
+.lv-park-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lv-park-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+}
+.lv-park-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 3px solid #38BDF8;
+  box-shadow: 0 5px 16px rgba(56,189,248,0.18);
+  cursor: pointer;
+}
+.lv-park-av { width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid #F59E0B; display: grid; place-items: center; font-size: 22px; }
+.lv-park-name { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 19px; color: #0F172A; }
+.lv-park-edit { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #E0F2FE; color: #0369A1; }
+.lv-park-hero-text { text-align: center; }
+.lv-park-hero-text h2 { font-size: 32px; font-weight: 700; color: #0F172A; }
+.lv-park-hero-text p { font-size: 14px; font-weight: 700; color: #64748B; margin-top: 2px; }
+.lv-park-doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: 100%; }
+.lv-door {
+  border-radius: 26px;
+  padding: 20px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+.lv-door:hover { transform: translateY(-4px); }
+.lv-door:active { transform: translateY(2px); }
+.lv-door-icon { width: 48px; height: 48px; border-radius: 16px; background: #FFFFFF; display: grid; place-items: center; font-size: 26px; }
+.lv-door-title { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 21px; }
+.lv-door-desc { font-size: 12.5px; font-weight: 700; line-height: 1.4; opacity: 0.9; flex: 1; }
+.lv-door-cta { display: inline-block; width: fit-content; padding: 6px 12px; border-radius: 12px; background: #FFFFFF; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 13px; }
+.lv-door-host { background: #FFD23F; border: 3px solid #F59E0B; box-shadow: 0 7px 0 #D97706; color: #1E293B; }
+.lv-door-host .lv-door-cta { color: #B45309; }
+.lv-door-join { background: #38BDF8; border: 3px solid #0284C7; box-shadow: 0 7px 0 #0369A1; color: #FFFFFF; }
+.lv-door-join .lv-door-cta { color: #0369A1; }
+.lv-door-solo { background: #2ECC71; border: 3px solid #16A34A; box-shadow: 0 7px 0 #15803D; color: #FFFFFF; }
+.lv-door-solo .lv-door-cta { color: #15803D; }
+.lv-park-subcard {
+  width: 100%;
+  background: #FFFFFF;
+  border: 2.5px solid #F59E0B;
+  border-radius: 22px;
+  padding: 14px 18px;
+  box-shadow: 0 6px 18px rgba(30,41,59,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lv-park-subcard.join { border-color: #38BDF8; background: #F0F9FF; }
+.lv-park-subhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lv-park-code { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: 4px; margin-left: 10px; }
+.lv-park-subbody { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.lv-park-players { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+
+/* ---- 2. 📓 KARELİ DEFTER ---- */
+.lv-notebook-frame {
+  background-color: #FFFDF7;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.24) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 4px solid #CBD5E1;
+  box-shadow: 0 12px 30px rgba(30,41,59,0.08);
+  color: #1E293B;
+}
+.lv-nb-margin { position: absolute; top: 0; bottom: 0; left: 42px; width: 2px; background: rgba(244,63,94,0.38); pointer-events: none; }
+.lv-nb-inner { padding-left: 34px; display: flex; flex-direction: column; gap: 16px; height: 100%; justify-content: space-between; }
+.lv-nb-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 2px dashed #CBD5E1; }
+.lv-nb-title { font-size: 26px; font-weight: 700; color: #1E3A8A; }
+.lv-nb-sub { font-size: 12px; font-weight: 700; color: #64748B; }
+.lv-postit {
+  background: #FEF08A;
+  border: 2px solid #EAB308;
+  border-radius: 12px;
+  padding: 6px 16px;
+  transform: rotate(-2deg);
+  box-shadow: 3px 5px 0 rgba(202,138,4,0.28);
+  cursor: pointer;
+  text-align: center;
+}
+.lv-postit-lbl { font-size: 10px; font-weight: 900; color: #A16207; }
+.lv-postit-code { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 3px; color: #1E293B; }
+.lv-nb-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; flex: 1; align-items: stretch; }
+.lv-nb-left, .lv-nb-right { display: flex; flex-direction: column; gap: 14px; }
+.lv-nb-card { background: rgba(255,255,255,0.92); border: 2px solid #CBD5E1; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.lv-nb-card.blue { border-color: #93C5FD; }
+.lv-nb-label { font-size: 11px; font-weight: 900; color: #1D4ED8; letter-spacing: 0.4px; }
+.lv-nb-name-input { flex: 1; min-width: 140px; padding: 9px 12px; border-radius: 12px; border: 2px dashed #93C5FD; background: #F8FAFC; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; outline: none; }
+.lv-nb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lv-nb-tab { padding: 9px; border-radius: 12px; border: none; background: #F1F5F9; color: #475569; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.lv-nb-tab.active { background: #1D4ED8; color: #FFFFFF; }
+.lv-nb-settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lv-nb-pill { padding: 9px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer; }
+.lv-nb-pill.blue { background: #EFF6FF; border: 1.5px solid #BFDBFE; color: #1E3A8A; }
+.lv-nb-pill.green { background: #F0FDF4; border: 1.5px solid #BBF7D0; color: #166534; }
+
+/* ---- 3. 🚀 UZAY & KAHOOT ARENASI ---- */
+.lv-space-frame {
+  background: radial-gradient(circle at 20% 20%, #4C1D95 0%, #1E1B4B 55%, #0F172A 100%);
+  border: 4px solid #A78BFA;
+  box-shadow: 0 14px 40px rgba(15,23,42,0.45);
+  color: #FFFFFF;
+}
+.lv-space-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lv-space-chip { padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.22); color: #FFF; font-weight: 800; font-size: 13px; cursor: pointer; }
+.lv-space-chip.gold { background: rgba(255,210,63,0.2); border-color: #FFD23F; color: #FEF08A; cursor: default; }
+.lv-space-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; flex: 1; align-items: stretch; }
+.lv-space-panel { background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.16); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px; justify-content: space-between; }
+.lv-space-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lv-space-tab { padding: 11px; border-radius: 14px; border: none; background: rgba(255,255,255,0.1); color: #E2E8F0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; }
+.lv-space-tab.active { background: #38BDF8; color: #0F172A; box-shadow: 0 4px 0 #0284C7; }
+.lv-space-codebox { background: rgba(255,210,63,0.15); border: 2px solid #FFD23F; border-radius: 18px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lv-space-code { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 36px; letter-spacing: 6px; color: #FFF; }
+.lv-space-btn { padding: 9px 14px; border-radius: 12px; border: none; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; }
+.lv-space-btn.white { background: #FFF; color: #1E1B4B; }
+.lv-space-btn.gold { background: #FFD23F; color: #1E1B4B; }
+.lv-space-btn.glass { background: rgba(255,255,255,0.14); color: #FFF; }
+.lv-space-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.lv-space-stat { padding: 12px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: #FFF; font-weight: 800; font-size: 13px; text-align: left; cursor: pointer; }
+.lv-space-stat:hover { border-color: #FFD23F; }
+
+/* ---- 4. 🧭 3 ADIMLI SİHİRBAZ ---- */
+.lv-wizard-frame {
+  background: #FFF9EC;
+  border: 4px solid #BAE6FD;
+  box-shadow: 0 12px 30px rgba(30,41,59,0.08);
+  color: #1E293B;
+}
+.lv-wiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lv-wiz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; align-items: stretch; }
+.lv-wiz-col { background: #FFFFFF; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.lv-wiz-col.c1 { border: 2.5px solid #38BDF8; box-shadow: 0 6px 0 #BAE6FD; }
+.lv-wiz-col.c2 { border: 2.5px solid #F59E0B; box-shadow: 0 6px 0 #FDE68A; }
+.lv-wiz-col.c3 { border: 2.5px solid #2ECC71; box-shadow: 0 6px 0 #BBF7D0; }
+.lv-wiz-head { display: flex; align-items: center; gap: 9px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 19px; }
+.lv-wiz-num { width: 28px; height: 28px; border-radius: 50%; color: #FFF; display: grid; place-items: center; font-size: 14px; }
+.lv-wiz-num.n1 { background: #0284C7; }
+.lv-wiz-num.n2 { background: #D97706; }
+.lv-wiz-num.n3 { background: #15803D; }
+.lv-wiz-avatars { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.lv-wiz-modes { display: flex; flex-direction: column; gap: 8px; }
+.lv-wiz-mode { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-radius: 14px; border: 1.5px solid #E2E8F0; background: #F8FAFC; color: #475569; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; }
+.lv-wiz-mode.active { background: #FEF9C3; border: 2px solid #F59E0B; color: #1E293B; }
+.lv-wiz-settings-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; border: none; background: #F5F3FF; color: #6D28D9; font-weight: 800; font-size: 13px; cursor: pointer; }
+
+@media (max-width: 1080px) {
+  .lv-park-doors, .lv-nb-grid, .lv-space-grid, .lv-wiz-grid { grid-template-columns: 1fr; }
+  .lv-nb-margin { display: none; }
+  .lv-nb-inner { padding-left: 0; }
+  .lv-frame { min-height: auto; padding: 16px; }
+}
+
 /* Sihirbaz adım numaraları (sadece wizard temasında görünür) */
 .wizard-step-num, .wizard-only-head {
   display: none;
@@ -1836,7 +2045,7 @@ body[data-theme="wizard"] .wizard-only-head {
     height: 100%;
     justify-content: space-between;
   }
-  .kahoot-stage, .welcome-stage {
+  .kahoot-stage, .welcome-stage, .lv-frame {
     min-height: 0;
     height: 100%;
   }

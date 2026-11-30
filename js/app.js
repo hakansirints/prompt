@@ -64,7 +64,10 @@ const state = {
   roundBaseScores: {},
   roundOverrides: {},
   reviewCatIdx: 0,
-  lastBreakdown: null
+  lastBreakdown: null,
+  netStatusText: 'Oda hazırlanıyor...',
+  joinInputVal: '',
+  parkDoorOpen: '' // '' | 'host' | 'join'
 };
 
 // ==================== DOM YARDIMCILARI ====================
@@ -124,18 +127,19 @@ function spawnConfetti() {
 // ==================== AĞ (WEBRTC PEERJS) ====================
 const net = new RoomNetwork({
   onStatus(status, text) {
-    $('net-status').textContent = text;
+    state.netStatusText = text;
     if (status === 'host') {
       state.isHost = true;
       syncLobbyToGuests();
     } else if (status === 'guest') {
       state.isHost = false;
-      updateHostControlsLock();
     }
+    renderLobbyPlayers();
   },
   onError(msg) {
-    $('net-status').textContent = `⚠️ ${msg}`;
+    state.netStatusText = `⚠️ ${msg}`;
     showToast(msg);
+    renderLobbyPlayers();
   },
   onPeerLeft(peerId) {
     if (!state.isHost) return;
@@ -221,11 +225,9 @@ function handleNetworkMessage(data, senderPeerId) {
     state.durationSec = data.durationSec;
     state.categories = data.categories;
     state.players = data.players;
-    $('lobby-room-code').textContent = state.roomCode;
     renderCategoryToggles();
     renderOptionChips();
     renderLobbyPlayers();
-    updateHostControlsLock();
   } else if (data.type === 'players_sync') {
     state.players = data.players;
     renderGamePlayers();
@@ -262,11 +264,8 @@ function handleNetworkMessage(data, senderPeerId) {
     net.destroy();
     showScreen('lobby');
     setLobbyMode('join');
-    $('joined-banner').classList.add('hidden');
-    $('join-form-box').classList.remove('hidden');
     ensureInitialPlayers();
     renderLobbyPlayers();
-    updateHostControlsLock();
     showToast(data.reason || 'Oda kurucusu seni odadan çıkardı.');
   } else if (data.type === 'learn_word') {
     if (data.letter && data.category && data.word) {
@@ -472,98 +471,31 @@ function kickOrRemovePlayerAsHost(playerId) {
 }
 
 function renderLobbyPlayers() {
-  const list = $('lobby-players-list');
-  $('lobby-player-count').textContent = `${state.players.length} / 6 Oyuncu`;
-  list.innerHTML = '';
-
-  state.players.forEach((p) => {
-    const isMe = p.id === state.myId;
-    const canKick = state.isHost && !isMe;
-    const row = document.createElement('div');
-    row.className = `player-pill ${isMe ? 'me' : ''}`;
-    row.innerHTML = `
-      <div class="player-left">
-        <div class="player-avatar" style="background:${p.color};">${p.avatar}</div>
-        <div>
-          <div class="player-name">${p.name}${isMe ? ' (Sen)' : ''}</div>
-          <div class="player-status ready">${p.status}</div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <span class="player-score-pill">${p.isBot ? 'Bot ✓' : 'Hazır ✓'}</span>
-        ${canKick ? `<button type="button" class="icon-btn" style="width:30px;height:30px;font-size:13px;" data-kick-player="${p.id}" title="${p.name} oyuncusunu odadan çıkar">✕</button>` : ''}
-      </div>
-    `;
-    list.appendChild(row);
-  });
-
-  list.querySelectorAll('[data-kick-player]').forEach((btn) => {
-    btn.addEventListener('click', () => kickOrRemovePlayerAsHost(btn.dataset.kickPlayer));
+  const root = $('lobby-themed-root');
+  if (!root || typeof global.ISH.renderThemedLobby !== 'function') return;
+  const myAvatar = AVATAR_OPTIONS[state.myAvatarIdx] || AVATAR_OPTIONS[0];
+  global.ISH.renderThemedLobby(root, {
+    state,
+    myAvatar,
+    AVATAR_OPTIONS,
+    CATEGORY_META,
+    netRole: net.role,
+    netStatus: state.netStatusText,
+    joinInputVal: state.joinInputVal,
+    parkDoorOpen: state.parkDoorOpen,
+    muted: sfx.muted
   });
 }
 
 function updateHostControlsLock() {
-  const startBtn = $('btn-start-game');
-  const settingsWrap = $('lobby-game-settings');
-  const rolePill = $('lobby-role-pill');
-  const roleHint = $('lobby-role-hint');
-
-  if (state.mode === 'join' && net.role !== 'guest') {
-    startBtn.disabled = true;
-    startBtn.textContent = '🎟️ Önce Bir Oda Kodu Girip Katıl';
-    $('btn-add-bot').style.display = 'none';
-    settingsWrap.classList.add('locked');
-    rolePill.className = 'pill pill-sky';
-    rolePill.textContent = '🎟️ Rolün: Katılımcı';
-    roleHint.textContent = 'Arkadaşının verdiği 4 haneli kodu soldaki kutuya yaz.';
-    $('lobby-mascot-msg').textContent = 'Katılımcı modundasın! Oda kurucusundan aldığın 4 haneli kodu yazıp odaya katıl. 🎟️';
-  } else if (!state.isHost) {
-    startBtn.disabled = true;
-    startBtn.textContent = '⏳ Oda Kurucusu Başlatmayı Bekliyor...';
-    $('btn-add-bot').style.display = 'none';
-    settingsWrap.classList.add('locked');
-    rolePill.className = 'pill pill-mint';
-    rolePill.textContent = '🎟️ Rolün: Katılımcı';
-    roleHint.textContent = `${state.roomCode} odasındasın · Ayarları kurucu yönetir.`;
-    $('lobby-mascot-msg').textContent = 'Harika! Odaya bağlandın, kurucu oyunu başlattığında harf çarkı dönecek! 🎡';
-  } else if (state.mode === 'solo') {
-    startBtn.disabled = false;
-    startBtn.textContent = '🚀 OYUNU BAŞLAT!';
-    $('btn-add-bot').style.display = 'block';
-    settingsWrap.classList.remove('locked');
-    rolePill.className = 'pill pill-sky';
-    rolePill.textContent = '🤖 Tek Oyuncu';
-    roleHint.textContent = 'Ayarları seç, istersen bot ekle ve hemen başla!';
-    $('lobby-mascot-msg').textContent = 'Tek oyunculu moddasın! Hazırsan butona bas, harf çarkı dönsün! 🎡';
-  } else {
-    startBtn.disabled = false;
-    startBtn.textContent = '🚀 OYUNU BAŞLAT!';
-    $('btn-add-bot').style.display = 'block';
-    settingsWrap.classList.remove('locked');
-    rolePill.className = 'pill pill-amber';
-    rolePill.textContent = '👑 Rolün: Kurucu';
-    roleHint.textContent = 'Odayı sen yönetiyorsun; kodu paylaş ve herkes gelince başlat!';
-    $('lobby-mascot-msg').textContent = 'Herkes hazır! Butona bas, harf çarkı dönsün ve eğlence başlasın! 🎡';
-  }
+  renderLobbyPlayers();
 }
 
 function setLobbyMode(mode) {
   state.mode = mode;
-  $('mode-host').classList.toggle('active', mode === 'host');
-  $('mode-join').classList.toggle('active', mode === 'join');
-  $('mode-solo').classList.toggle('active', mode === 'solo');
-
-  $('host-code-panel').classList.toggle('hidden', mode !== 'host');
-  $('join-code-panel').classList.toggle('hidden', mode !== 'join');
-  $('lobby-game-settings').classList.toggle('hidden', mode !== 'host');
-  $('net-status').style.display = mode === 'solo' ? 'none' : 'block';
-
   if (mode === 'host') {
     state.isHost = true;
-    $('joined-banner').classList.add('hidden');
-    $('join-form-box').classList.remove('hidden');
     ensureInitialPlayers();
-    renderLobbyPlayers();
     if (net.role !== 'host') {
       net.hostRoom(state.roomCode);
     }
@@ -572,19 +504,15 @@ function setLobbyMode(mode) {
       net.destroy();
     }
     state.isHost = false;
-    const isConnectedGuest = net.role === 'guest';
-    $('joined-banner').classList.toggle('hidden', !isConnectedGuest);
-    $('join-form-box').classList.toggle('hidden', isConnectedGuest);
-    if (!isConnectedGuest) {
-      $('net-status').textContent = 'Arkadaşının verdiği 4 haneli kodu yazıp "Odaya Katıl!" butonuna bas.';
+    if (net.role !== 'guest') {
+      state.netStatusText = 'Arkadaşının verdiği 4 haneli kodu yazıp "Odaya Katıl!" butonuna bas.';
     }
   } else if (mode === 'solo') {
     state.isHost = true;
     net.destroy();
     ensureInitialPlayers();
-    renderLobbyPlayers();
   }
-  updateHostControlsLock();
+  renderLobbyPlayers();
 }
 
 // ==================== OYUN BAŞLATMA & HARF ÇARKI ====================
@@ -1426,104 +1354,183 @@ function addBotFriend() {
 }
 
 function bindEvents() {
-  // Dünyanı Seç! Karşılama Kartları
+  // Dünyanı Seç! Karşılama Kartları -> Seçilen dünyanın özgün tasarımına geç!
   document.querySelectorAll('[data-pick-theme]').forEach((card) => {
     card.addEventListener('click', () => {
       const chosen = card.dataset.pickTheme;
       sfx.success();
+      state.parkDoorOpen = '';
       applyTheme(chosen);
+      renderLobbyPlayers();
       showScreen('lobby');
     });
   });
 
-  // Lobiden Dünya Değiştir butonu
-  $('btn-change-theme').addEventListener('click', () => {
-    sfx.pop();
-    showScreen('welcome');
-  });
-
-  // İsim değişimi
+  // Profil Modalı
   $('player-name-input').value = state.myName;
   $('player-name-input').addEventListener('input', (e) => {
     state.myName = e.target.value.trim() || 'Oyuncu';
     updateMyProfile();
   });
-
-  // 3 Net Rol/Mod Sekmesi
-  $('mode-host').addEventListener('click', () => { sfx.pop(); setLobbyMode('host'); });
-  $('mode-join').addEventListener('click', () => { sfx.pop(); setLobbyMode('join'); });
-  $('mode-solo').addEventListener('click', () => { sfx.pop(); setLobbyMode('solo'); });
-
-  // Oda kodu kopyala & link paylaş
-  $('btn-copy-code').addEventListener('click', async () => {
+  $('btn-close-profile').addEventListener('click', () => $('profile-overlay').classList.add('hidden'));
+  $('btn-profile-done').addEventListener('click', () => {
     sfx.pop();
-    try {
-      await navigator.clipboard.writeText(state.roomCode);
-      showToast(`📋 Oda kodu kopyalandı: ${state.roomCode}`);
-    } catch {
-      showToast(`Oda kodun: ${state.roomCode}`);
-    }
+    $('profile-overlay').classList.add('hidden');
+  });
+  $('profile-overlay').addEventListener('click', (e) => {
+    if (e.target === $('profile-overlay')) $('profile-overlay').classList.add('hidden');
   });
 
-  $('btn-share-link').addEventListener('click', async () => {
+  // Ayarlar Modalı
+  $('btn-close-settings').addEventListener('click', () => $('settings-overlay').classList.add('hidden'));
+  $('btn-settings-done').addEventListener('click', () => {
     sfx.pop();
-    const url = `${window.location.origin}${window.location.pathname}?oda=${state.roomCode}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast('🔗 Davet linki kopyalandı! Arkadaşına gönder.');
-    } catch {
-      showToast(url);
-    }
-  });
-
-  // Odayı Sıfırla (Yeni oda kodu + temiz oyuncu listesi & skorlar)
-  $('btn-reset-room').addEventListener('click', () => {
-    sfx.pop();
-    stopRoundTimers();
-    net.destroy();
-    state.peerToPlayerId.clear();
-    state.guestSubmissions.clear();
-    state.roundOverrides = {};
-    state.roundBaseScores = {};
-    state.usedLetters = [];
-    state.currentRound = 0;
-    state.roomCode = generateRoomCode();
-    $('lobby-room-code').textContent = state.roomCode;
-    ensureInitialPlayers();
+    $('settings-overlay').classList.add('hidden');
     renderLobbyPlayers();
-    updateHostControlsLock();
-    if (state.mode === 'host') {
-      net.hostRoom(state.roomCode);
-    }
-    showToast(`🔄 Oda sıfırlandı! Yeni kod: ${state.roomCode}`);
   });
-
-  // Odaya Katıl & Odadan Ayrıl
-  $('btn-join-room').addEventListener('click', async () => {
-    const code = $('join-code-input').value.trim().toUpperCase();
-    if (code.length !== 4) return showToast('Lütfen 4 haneli oda kodunu gir.');
-    sfx.pop();
-    const av = AVATAR_OPTIONS[state.myAvatarIdx] || AVATAR_OPTIONS[0];
-    const ok = await net.joinRoom(code, { playerId: state.myId, name: state.myName, avatar: av.emoji, color: av.color });
-    if (ok) {
-      state.roomCode = code;
-      $('lobby-room-code').textContent = code;
-      $('joined-banner-title').textContent = `✅ ${code} Odasına Katıldın! (Katılımcı)`;
-      $('join-form-box').classList.add('hidden');
-      $('joined-banner').classList.remove('hidden');
-      updateHostControlsLock();
+  $('settings-overlay').addEventListener('click', (e) => {
+    if (e.target === $('settings-overlay')) {
+      $('settings-overlay').classList.add('hidden');
+      renderLobbyPlayers();
     }
   });
 
-  $('btn-leave-room').addEventListener('click', () => {
-    sfx.pop();
-    net.destroy();
-    $('joined-banner').classList.add('hidden');
-    $('join-form-box').classList.remove('hidden');
-    ensureInitialPlayers();
-    renderLobbyPlayers();
-    updateHostControlsLock();
-    showToast('Odadan ayrıldın.');
+  // Dinamik 4 Lobi Ekranı Event Delegation (#lobby-themed-root)
+  const lobbyRoot = $('lobby-themed-root');
+  lobbyRoot.addEventListener('input', (e) => {
+    if (e.target.classList.contains('js-lv-name-input')) {
+      state.myName = e.target.value.trim() || 'Oyuncu';
+      $('player-name-input').value = state.myName;
+      localStorage.setItem('ish_name', state.myName);
+      const me = state.players.find((p) => p.id === state.myId);
+      if (me) me.name = state.myName;
+      if (state.isHost) syncLobbyToGuests();
+    } else if (e.target.classList.contains('js-lv-join-input')) {
+      state.joinInputVal = e.target.value.toUpperCase();
+    }
+  });
+
+  lobbyRoot.addEventListener('click', async (e) => {
+    const kickBtn = e.target.closest('[data-lv-kick]');
+    if (kickBtn) return kickOrRemovePlayerAsHost(kickBtn.dataset.lvKick);
+
+    const avBtn = e.target.closest('[data-lv-avatar]');
+    if (avBtn) {
+      sfx.pop();
+      state.myAvatarIdx = Number(avBtn.dataset.lvAvatar);
+      renderAvatarPicker();
+      updateMyProfile();
+      return;
+    }
+
+    const modeBtn = e.target.closest('[data-lv-mode]');
+    if (modeBtn) {
+      sfx.pop();
+      setLobbyMode(modeBtn.dataset.lvMode);
+      return;
+    }
+
+    if (e.target.closest('.js-sound-btn')) {
+      const muted = sfx.toggleMute();
+      document.querySelectorAll('.js-sound-btn').forEach((b) => { b.textContent = muted ? '🔇' : '🔊'; });
+      showToast(muted ? '🔇 Sesler kapatıldı' : '🔊 Sesler açıldı');
+      return;
+    }
+
+    if (e.target.closest('.js-rules-btn')) {
+      sfx.pop();
+      $('rules-overlay').classList.remove('hidden');
+      return;
+    }
+
+    const actBtn = e.target.closest('[data-lv-action]');
+    if (!actBtn) return;
+    const act = actBtn.dataset.lvAction;
+
+    if (act === 'change-world') {
+      sfx.pop();
+      showScreen('welcome');
+    } else if (act === 'profile') {
+      sfx.pop();
+      $('player-name-input').value = state.myName;
+      renderAvatarPicker();
+      $('profile-overlay').classList.remove('hidden');
+    } else if (act === 'settings') {
+      if (!state.isHost) return showToast('Ayarları sadece oda kurucusu değiştirebilir.');
+      sfx.pop();
+      renderOptionChips();
+      renderCategoryToggles();
+      $('settings-overlay').classList.remove('hidden');
+    } else if (act === 'park-host') {
+      sfx.pop();
+      state.parkDoorOpen = 'host';
+      setLobbyMode('host');
+    } else if (act === 'park-join') {
+      sfx.pop();
+      state.parkDoorOpen = 'join';
+      setLobbyMode('join');
+    } else if (act === 'park-close') {
+      sfx.pop();
+      state.parkDoorOpen = '';
+      renderLobbyPlayers();
+    } else if (act === 'park-solo') {
+      sfx.pop();
+      setLobbyMode('solo');
+      startNewGameAsHost();
+    } else if (act === 'copy') {
+      sfx.pop();
+      try {
+        await navigator.clipboard.writeText(state.roomCode);
+        showToast(`📋 Oda kodu kopyalandı: ${state.roomCode}`);
+      } catch {
+        showToast(`Oda kodun: ${state.roomCode}`);
+      }
+    } else if (act === 'share') {
+      sfx.pop();
+      const url = `${window.location.origin}${window.location.pathname}?oda=${state.roomCode}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('🔗 Davet linki kopyalandı! Arkadaşına gönder.');
+      } catch {
+        showToast(url);
+      }
+    } else if (act === 'reset') {
+      sfx.pop();
+      stopRoundTimers();
+      net.destroy();
+      state.peerToPlayerId.clear();
+      state.guestSubmissions.clear();
+      state.roundOverrides = {};
+      state.roundBaseScores = {};
+      state.usedLetters = [];
+      state.currentRound = 0;
+      state.roomCode = generateRoomCode();
+      ensureInitialPlayers();
+      if (state.mode === 'host') net.hostRoom(state.roomCode);
+      renderLobbyPlayers();
+      showToast(`🔄 Oda sıfırlandı! Yeni kod: ${state.roomCode}`);
+    } else if (act === 'join-submit') {
+      const code = (state.joinInputVal || '').trim().toUpperCase();
+      if (code.length !== 4) return showToast('Lütfen 4 haneli oda kodunu gir.');
+      sfx.pop();
+      const av = AVATAR_OPTIONS[state.myAvatarIdx] || AVATAR_OPTIONS[0];
+      const ok = await net.joinRoom(code, { playerId: state.myId, name: state.myName, avatar: av.emoji, color: av.color });
+      if (ok) {
+        state.roomCode = code;
+        renderLobbyPlayers();
+      }
+    } else if (act === 'leave') {
+      sfx.pop();
+      net.destroy();
+      ensureInitialPlayers();
+      renderLobbyPlayers();
+      showToast('Odadan ayrıldın.');
+    } else if (act === 'add-bot') {
+      addBotFriend();
+    } else if (act === 'start') {
+      sfx.pop();
+      startNewGameAsHost();
+    }
   });
 
   // Açılır Hazır Oyun Paketleri (Seçenek B)
@@ -1598,12 +1605,6 @@ function bindEvents() {
       renderOptionChips();
       syncLobbyToGuests();
     });
-  });
-
-  $('btn-add-bot').addEventListener('click', addBotFriend);
-  $('btn-start-game').addEventListener('click', () => {
-    sfx.pop();
-    startNewGameAsHost();
   });
 
   // Oyun içi aksiyonlar
@@ -1757,26 +1758,22 @@ function bindEvents() {
 // ==================== BAŞLATMA ====================
 function init() {
   ensureInitialPlayers();
+  applyTheme(state.theme);
   renderAvatarPicker();
   renderOptionChips();
   renderCategoryToggles();
   renderLobbyPlayers();
-  updateHostControlsLock();
   bindEvents();
-
-  $('lobby-room-code').textContent = state.roomCode;
-
-  // Kayıtlı temayı hazırla
-  applyTheme(state.theme);
 
   // URL'de ?oda=XXXX varsa doğrudan Katılımcı sekmesinde aç; yoksa "Dünyanı Seç!" ile başla!
   const params = new URLSearchParams(window.location.search);
   const invitedCode = (params.get('oda') || '').trim().toUpperCase();
   if (invitedCode.length === 4) {
+    state.joinInputVal = invitedCode;
+    state.parkDoorOpen = 'join';
+    state.netStatusText = `🎉 ${invitedCode} odasına davet edildin! "🚪 Odaya Katıl!" butonuna bas.`;
     showScreen('lobby');
     setLobbyMode('join');
-    $('join-code-input').value = invitedCode;
-    $('net-status').textContent = `🎉 ${invitedCode} odasına davet edildin! "🚪 Odaya Katıl!" butonuna bas.`;
   } else {
     showScreen('welcome');
     // PeerJS yüklenince odayı arka planda hazırla
