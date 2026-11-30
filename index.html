@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script defer src="js/words.js?v=9"></script>
-  <script defer src="js/sounds.js?v=9"></script>
-  <script defer src="js/multiplayer.js?v=9"></script>
-  <script defer src="js/app.js?v=9"></script>
+  <script defer src="js/words.js?v=10"></script>
+  <script defer src="js/sounds.js?v=10"></script>
+  <script defer src="js/multiplayer.js?v=10"></script>
+  <script defer src="js/app.js?v=10"></script>
 </head>
 <body>
   <div class="bg-blobs" aria-hidden="true">
@@ -270,11 +270,11 @@
       </footer>
     </section>
 
-    <!-- ==================== 3. SKOR & PODYUM EKRANI ==================== -->
+    <!-- ==================== 3. TUR SONU ADIM ADIM KONTROL & SKOR EKRANI ==================== -->
     <section id="screen-podium" class="screen hidden">
-      <header class="card top-bar" style="border-color:#FBBF24;border-width:2.5px;box-shadow:0 6px 0 #FDE68A;">
+      <header class="card top-bar" style="border-color:#FBBF24;border-width:2.5px;box-shadow:0 5px 0 #FDE68A;">
         <div class="brand-group">
-          <div class="logo-badge" style="background:#FEF3C7;box-shadow:none;font-size:28px;">🏆</div>
+          <div class="logo-badge" style="background:#FEF3C7;box-shadow:none;font-size:24px;">🏆</div>
           <div>
             <div id="podium-title" class="brand-title">Tur 1 Tamamlandı!</div>
             <div id="podium-subtitle" class="brand-sub" style="color:#15803D;">Harika kelimeler buldun! 🎉</div>
@@ -285,28 +285,41 @@
 
       <div class="podium-grid">
         <div class="card podium-card">
-          <div class="section-title" style="margin-bottom:0;">🌟 Liderlik Podyumu</div>
+          <div class="section-title" style="margin-bottom:0;">🌟 Anlık Sıralama</div>
           <div id="podium-pedestals" class="pedestals"></div>
-          <div id="podium-rest" style="width:100%;display:flex;flex-direction:column;gap:8px;"></div>
-          <div id="podium-award" class="pill pill-amber" style="width:100%;justify-content:center;padding:10px 14px;">⚡ Turun Yıldızı!</div>
+          <div id="podium-rest" style="width:100%;display:flex;flex-direction:column;gap:6px;"></div>
+          <div id="podium-award" class="pill pill-amber" style="width:100%;justify-content:center;padding:8px 12px;">⚡ Turun Yıldızı!</div>
         </div>
 
         <div class="card breakdown-card">
-          <div class="section-title" style="margin-bottom:4px;">
-            <span id="breakdown-heading">📝 Cevap &amp; Puan Özeti</span>
+          <div class="section-title" style="margin-bottom:0;">
+            <span id="breakdown-heading">📝 Adım Adım Cevap Kontrolü</span>
             <span id="round-points-badge" class="pill pill-mint">Bu Tur: +0 Puan 🚀</span>
           </div>
-          <div id="breakdown-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+          <!-- Adım Adım Kategori Sekmeleri (İsim -> Şehir -> Hayvan ...) -->
+          <div id="review-cat-tabs" class="review-cat-tabs"></div>
+
+          <!-- Seçili Kategori Başlığı ve 2 Sütunlu Oyuncu Cevap Kartları -->
+          <div id="review-active-cat-head" class="review-active-cat-head"></div>
+          <div id="breakdown-list" class="review-answers-grid"></div>
+
+          <!-- Önceki / Sonraki Kategori Geçiş Çubuğu -->
+          <div class="review-step-nav">
+            <button type="button" id="btn-prev-cat" class="btn-soft" style="padding:7px 14px;font-size:13px;">← Önceki Kategori</button>
+            <span id="review-cat-counter" class="font-display" style="font-weight:700;font-size:14px;color:#475569;">1 / 5</span>
+            <button type="button" id="btn-next-cat" class="btn-3d btn-sky" style="padding:7px 16px;font-size:13px;">Sonraki Kategori →</button>
+          </div>
         </div>
       </div>
 
       <footer class="card bottom-bar">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span class="font-display" style="font-weight:600;color:#475569;">Arkadaşlarını Tebrik Et:</span>
-          <button type="button" class="emoji-btn" style="width:44px;flex:none;" data-emoji="🎉">🎉</button>
-          <button type="button" class="emoji-btn" style="width:44px;flex:none;" data-emoji="👏">👏</button>
-          <button type="button" class="emoji-btn" style="width:44px;flex:none;" data-emoji="🏆">🏆</button>
-          <button type="button" class="emoji-btn" style="width:44px;flex:none;" data-emoji="🌟">🌟</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="font-display" style="font-weight:600;color:#475569;font-size:14px;">Tebrik Et:</span>
+          <button type="button" class="emoji-btn" style="width:40px;height:38px;flex:none;" data-emoji="🎉">🎉</button>
+          <button type="button" class="emoji-btn" style="width:40px;height:38px;flex:none;" data-emoji="👏">👏</button>
+          <button type="button" class="emoji-btn" style="width:40px;height:38px;flex:none;" data-emoji="🏆">🏆</button>
+          <button type="button" class="emoji-btn" style="width:40px;height:38px;flex:none;" data-emoji="🌟">🌟</button>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <button type="button" id="btn-back-lobby" class="btn-soft">🏠 Lobiye Dön</button>
@@ -314,6 +327,29 @@
           <button type="button" id="btn-next-round" class="btn-3d btn-sky">🎲 SONRAKİ TURA GEÇ!</button>
         </div>
       </footer>
+    </section>
+
+    <!-- ==================== 4. KAHOOT TARZI BÜYÜK FİNAL LİDERLİK PANOSU ==================== -->
+    <section id="screen-finale" class="screen hidden">
+      <div class="kahoot-stage">
+        <div class="kahoot-spotlight" aria-hidden="true"></div>
+
+        <header class="kahoot-header">
+          <div class="kahoot-title-badge">🏆 BÜYÜK FİNAL · LİDERLİK PANOSU 🏆</div>
+          <h1 id="finale-headline" class="kahoot-headline">Şampiyon Belli Oldu!</h1>
+          <p id="finale-sub" class="kahoot-sub">Tüm turlar tamamlandı — harika bir yarışmaydı! 🎉</p>
+        </header>
+
+        <div id="kahoot-podium" class="kahoot-podium"></div>
+
+        <div id="kahoot-runners" class="kahoot-runners"></div>
+
+        <footer class="kahoot-footer">
+          <button type="button" id="btn-finale-review" class="btn-soft" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.28);">📝 Son Tur Cevaplarına Bak</button>
+          <button type="button" id="btn-finale-lobby" class="btn-soft" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.28);">🏠 Lobiye Dön</button>
+          <button type="button" id="btn-finale-restart" class="btn-3d btn-mint" style="padding:12px 28px;font-size:17px;">🔁 YENİ OYUN BAŞLAT!</button>
+        </footer>
+      </div>
     </section>
   </main>
 

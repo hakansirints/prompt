@@ -62,6 +62,7 @@ const state = {
   guestSubmissions: new Map(), // host toplama için (playerId -> answers)
   roundBaseScores: {},
   roundOverrides: {},
+  reviewCatIdx: 0,
   lastBreakdown: null
 };
 
@@ -73,6 +74,7 @@ function showScreen(name) {
   $('screen-lobby').classList.toggle('hidden', name !== 'lobby');
   $('screen-game').classList.toggle('hidden', name !== 'playing');
   $('screen-podium').classList.toggle('hidden', name !== 'podium');
+  $('screen-finale').classList.toggle('hidden', name !== 'finale');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -235,6 +237,13 @@ function handleNetworkMessage(data, senderPeerId) {
     state.lastBreakdown = data.breakdown;
     stopRoundTimers();
     showPodiumScreen(data.breakdown, Boolean(data.withCelebration));
+  } else if (data.type === 'review_step') {
+    if (state.lastBreakdown && typeof data.idx === 'number') {
+      state.reviewCatIdx = data.idx;
+      renderReviewCategoryStep(state.lastBreakdown);
+    }
+  } else if (data.type === 'show_finale') {
+    showFinaleScreen();
   } else if (data.type === 'back_to_lobby') {
     stopRoundTimers();
     showScreen('lobby');
@@ -1121,6 +1130,10 @@ function recalculateAndBroadcastRound(withCelebration) {
 }
 
 function showPodiumScreen(payload, withCelebration = true) {
+  state.lastBreakdown = payload;
+  if (withCelebration) {
+    state.reviewCatIdx = 0;
+  }
   showScreen('podium');
   if (withCelebration) {
     sfx.fanfare();
@@ -1131,32 +1144,32 @@ function showPodiumScreen(payload, withCelebration = true) {
   const myEntryPts = payload.perPlayerRoundPts?.[state.myId] ?? 0;
 
   $('podium-title').textContent = isGameOver
-    ? `🏆 Oyun Bitti! — ${payload.letter} Harfi Finali`
-    : `Tur ${payload.round} Tamamlandı! — ${payload.letter} Harfi Sonuçları`;
+    ? `🏆 Son Tur Tamamlandı! — ${payload.letter} Harfi`
+    : `Tur ${payload.round} Tamamlandı! — ${payload.letter} Harfi`;
   $('podium-subtitle').textContent = `Harika kelimeler buldun! Bu turda +${myEntryPts} puan kazandın 🎉`;
   $('podium-next-pill').textContent = isGameOver
-    ? '🎊 Şampiyon Belli Oldu!'
+    ? '🎊 Son Tur Kontrolü · Ardından Büyük Final!'
     : `Sıradaki: Tur ${payload.round + 1} / ${payload.totalRounds} 🎲`;
 
   const nextBtn = $('btn-next-round');
   const restartBtn = $('btn-podium-restart');
   if (!state.isHost) {
     nextBtn.disabled = true;
-    nextBtn.textContent = '⏳ Kurucu Sonraki Turu Başlatacak...';
+    nextBtn.textContent = isGameOver ? '⏳ Kurucu Final Podyumunu Açacak...' : '⏳ Kurucu Sonraki Turu Başlatacak...';
     if (restartBtn) restartBtn.style.display = 'none';
   } else {
     nextBtn.disabled = false;
-    nextBtn.textContent = isGameOver ? '🔄 YENİ OYUN BAŞLAT!' : '🎲 SONRAKİ TURA GEÇ!';
+    nextBtn.textContent = isGameOver ? '🏆 ŞAMPİYON PODYUMUNU AÇ!' : '🎲 SONRAKİ TURA GEÇ!';
     if (restartBtn) restartBtn.style.display = 'inline-flex';
   }
 
-  // Liderlik Podyumu
+  // Sol Panel: Kompakt Anlık Sıralama Podyumu
   const sorted = [...state.players].sort((a, b) => b.score - a.score);
   const top3 = sorted.slice(0, 3);
   const pedOrder = [
-    top3[1] ? { rank: '2', p: top3[1], h: 120, color: '#38BDF8', shadow: '#0284C7', first: false } : null,
-    top3[0] ? { rank: '1', p: top3[0], h: 165, color: '#FFD23F', shadow: '#D97706', first: true } : null,
-    top3[2] ? { rank: '3', p: top3[2], h: 92, color: '#4ADE80', shadow: '#16A34A', first: false } : null
+    top3[1] ? { rank: '2', p: top3[1], h: 96, color: '#38BDF8', shadow: '#0284C7', first: false } : null,
+    top3[0] ? { rank: '1', p: top3[0], h: 132, color: '#FFD23F', shadow: '#D97706', first: true } : null,
+    top3[2] ? { rank: '3', p: top3[2], h: 74, color: '#4ADE80', shadow: '#16A34A', first: false } : null
   ].filter(Boolean);
 
   const pedWrap = $('podium-pedestals');
@@ -1165,11 +1178,11 @@ function showPodiumScreen(payload, withCelebration = true) {
     const col = document.createElement('div');
     col.className = `pedestal-col ${item.first ? 'first' : ''}`;
     col.innerHTML = `
-      ${item.first ? '<div style="font-size:26px;">👑</div>' : ''}
+      ${item.first ? '<div style="font-size:22px;">👑</div>' : ''}
       <div class="pedestal-avatar" style="background:${item.color};">${item.p.avatar}</div>
-      <div class="font-display" style="font-weight:700;font-size:${item.first ? 17 : 15}px;">${item.p.name}</div>
-      <div style="font-size:13px;font-weight:800;color:#B45309;">${item.p.score} ⭐</div>
-      <div class="pedestal-block" style="height:${item.h}px;background:${item.color};box-shadow:0 5px 0 ${item.shadow};">${item.rank}</div>
+      <div class="font-display" style="font-weight:700;font-size:${item.first ? 16 : 14}px;">${item.p.name}</div>
+      <div style="font-size:12px;font-weight:800;color:#B45309;">${item.p.score} ⭐</div>
+      <div class="pedestal-block" style="height:${item.h}px;background:${item.color};box-shadow:0 4px 0 ${item.shadow};">${item.rank}</div>
     `;
     pedWrap.appendChild(col);
   });
@@ -1179,7 +1192,7 @@ function showPodiumScreen(payload, withCelebration = true) {
   sorted.slice(3).forEach((p, idx) => {
     const r = document.createElement('div');
     r.className = 'player-pill';
-    r.innerHTML = `<span style="font-weight:800;">${idx + 4}. ${p.avatar} ${p.name}</span><span class="player-score-pill">${p.score} ⭐</span>`;
+    r.innerHTML = `<span style="font-weight:800;font-size:13px;">${idx + 4}. ${p.avatar} ${p.name}</span><span class="player-score-pill">${p.score} ⭐</span>`;
     restWrap.appendChild(r);
   });
 
@@ -1188,54 +1201,99 @@ function showPodiumScreen(payload, withCelebration = true) {
     ? `⚡ Şu An Lider: ${leader.avatar} ${leader.name} (${leader.score} ⭐)`
     : '⚡ Harika Tur!';
 
-  // Cevap & Puan Özeti — Yönetici (Oyun Kurucu) tüm oyuncuların cevapları için Kabul / Reddet kararı verir
+  // Sağ Panel: Adım Adım Kategori Kontrolü (Kaydırmasız!)
   const canManageJudge = state.isHost;
   $('breakdown-heading').textContent = canManageJudge
-    ? `👑 ${payload.letter} Harfi Cevaplar (Yönetici Onay / Ret)`
-    : `📝 ${payload.letter} Harfi Cevap & Puan Özeti`;
+    ? `👑 ${payload.letter} Harfi · Adım Adım Kontrol`
+    : `📝 ${payload.letter} Harfi · Adım Adım Cevaplar`;
   $('round-points-badge').textContent = `Bu Tur: +${myEntryPts} Puan 🚀`;
 
-  const bList = $('breakdown-list');
-  bList.innerHTML = '';
-  payload.breakdown.forEach((row) => {
-    const meta = CATEGORY_META[row.category];
-    const entryChipsHtml = row.entries.map((ent) => {
-      const isMe = ent.playerId === state.myId;
-      const ptsBg = ent.pts >= 15 ? '#FEF08A' : ent.pts === 10 ? '#DCFCE7' : ent.pts === 5 ? '#FEF3C7' : '#FFE4E6';
-      const ptsFg = ent.pts >= 15 ? '#92400E' : ent.pts === 10 ? '#15803D' : ent.pts === 5 ? '#B45309' : '#BE123C';
-      // Sözlükte zaten doğrulanmış kelimelere Kabul/Reddet butonu KOYMA; sadece sözlükte olmayanlara koy
-      const canJudge = canManageJudge && ent.status === 'unknown' && ent.word && ent.word.trim().length > 0;
-      const judgeBtn = canJudge
-        ? `<button type="button" class="override-btn accept" data-ov-player="${ent.playerId}" data-ov-cat="${row.category}" data-ov-word="${ent.word.replace(/"/g, '&quot;')}" data-ov-val="1" title="${ent.word} kelimesini kabul et ve sözlüğe ekle">👍 Kabul Et (+Sözlük)</button>`
-        : '';
+  renderReviewCategoryStep(payload);
+}
 
-      return `
-        <div class="entry-judge-chip ${isMe ? 'me' : ''}">
-          <div class="entry-judge-info">
-            <span class="entry-player-tag">${ent.name}${isMe ? ' (Sen)' : ''}:</span>
-            <span class="entry-word">${ent.word || '—'}</span>
-            <span class="entry-reason">(${ent.reason})</span>
-          </div>
-          <div class="entry-judge-actions">
-            ${judgeBtn}
-            <span class="pill" style="background:${ptsBg};color:${ptsFg};font-family:'Fredoka',sans-serif;font-size:12px;padding:3px 8px;">+${ent.pts} ⭐</span>
-          </div>
-        </div>
-      `;
-    }).join('');
+function renderReviewCategoryStep(payload) {
+  if (!payload || !payload.breakdown || payload.breakdown.length === 0) return;
+  const totalCats = payload.breakdown.length;
+  state.reviewCatIdx = Math.max(0, Math.min(state.reviewCatIdx, totalCats - 1));
+  const row = payload.breakdown[state.reviewCatIdx];
+  const meta = CATEGORY_META[row.category];
+  const canManageJudge = state.isHost;
 
-    const el = document.createElement('div');
-    el.className = 'breakdown-row breakdown-row-multi';
-    el.innerHTML = `
-      <div class="breakdown-cat-head">
-        <span class="cat-badge-fixed" style="background:${meta.light};color:${meta.dark};">${row.category}</span>
-      </div>
-      <div class="entry-judge-list">${entryChipsHtml}</div>
-    `;
-    bList.appendChild(el);
+  // Kategori Sekmeleri (İsim, Şehir, Hayvan...)
+  const tabsWrap = $('review-cat-tabs');
+  tabsWrap.innerHTML = '';
+  payload.breakdown.forEach((bRow, idx) => {
+    const bMeta = CATEGORY_META[bRow.category];
+    const hasUnknown = bRow.entries.some((e) => e.status === 'unknown');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `review-cat-tab ${idx === state.reviewCatIdx ? 'active' : ''}`;
+    btn.style.setProperty('--tab-color', bMeta.color);
+    btn.innerHTML = `${idx + 1}. ${bRow.category}${hasUnknown ? '<span class="review-cat-dot" title="Kontrol bekleyen kelime var"></span>' : ''}`;
+    btn.addEventListener('click', () => {
+      sfx.pop();
+      state.reviewCatIdx = idx;
+      renderReviewCategoryStep(payload);
+      if (state.isHost) net.broadcast({ type: 'review_step', idx });
+    });
+    tabsWrap.appendChild(btn);
   });
 
-  // Oyun kurucu (yönetici) sözlükte olmayan bir kelimeyi kabul edince hem puan verir hem sözlüğe ekler
+  // Aktif Kategori Başlığı
+  const headWrap = $('review-active-cat-head');
+  headWrap.style.background = meta.light;
+  headWrap.style.borderColor = meta.color;
+  headWrap.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="cat-icon-badge" style="background:#FFFFFF;">${meta.svg}</div>
+      <div>
+        <div class="font-display" style="font-weight:700;font-size:18px;color:${meta.dark};">${row.category} — "${payload.letter}" Harfi</div>
+        <div style="font-size:11px;font-weight:800;color:#475569;">${canManageJudge ? 'Sözlükte olmayan kelimeleri tek tıkla kabul edip sözlüğe ekleyebilirsin.' : 'Tüm oyuncuların bu kategorideki cevapları'}</div>
+      </div>
+    </div>
+    <span class="pill" style="background:#FFFFFF;color:${meta.dark};">${state.reviewCatIdx + 1} / ${totalCats}</span>
+  `;
+
+  // 2 Sütunlu Oyuncu Cevap Kartları
+  const bList = $('breakdown-list');
+  bList.innerHTML = '';
+  row.entries.forEach((ent) => {
+    const isMe = ent.playerId === state.myId;
+    const playerObj = state.players.find((p) => p.id === ent.playerId);
+    const avatar = playerObj ? playerObj.avatar : '👤';
+    const avColor = playerObj ? playerObj.color : '#94A3B8';
+    const ptsBg = ent.pts >= 15 ? '#FEF08A' : ent.pts === 10 ? '#DCFCE7' : ent.pts === 5 ? '#FEF3C7' : '#FFE4E6';
+    const ptsFg = ent.pts >= 15 ? '#92400E' : ent.pts === 10 ? '#15803D' : ent.pts === 5 ? '#B45309' : '#BE123C';
+
+    const canJudge = canManageJudge && ent.status === 'unknown' && ent.word && ent.word.trim().length > 0;
+    const judgeBtn = canJudge
+      ? `<button type="button" class="override-btn accept" data-ov-player="${ent.playerId}" data-ov-cat="${row.category}" data-ov-word="${ent.word.replace(/"/g, '&quot;')}" data-ov-val="1">👍 Kabul Et (+Sözlük)</button>`
+      : '';
+
+    const card = document.createElement('div');
+    card.className = `review-answer-card ${isMe ? 'me' : ''}`;
+    card.innerHTML = `
+      <div class="review-card-top">
+        <div class="review-player-wrap">
+          <div class="player-avatar" style="width:30px;height:30px;font-size:15px;background:${avColor};">${avatar}</div>
+          <span class="entry-player-tag">${ent.name}${isMe ? ' (Sen)' : ''}</span>
+        </div>
+        <span class="pill" style="background:${ptsBg};color:${ptsFg};font-family:'Fredoka',sans-serif;font-size:13px;padding:3px 9px;">+${ent.pts} ⭐</span>
+      </div>
+      <div class="review-word-big">${ent.word || '— (Boş)'}</div>
+      <div class="review-card-foot">
+        <span class="entry-reason">${ent.reason}</span>
+        ${judgeBtn}
+      </div>
+    `;
+    bList.appendChild(card);
+  });
+
+  // Önceki / Sonraki Kategori Butonları
+  $('review-cat-counter').textContent = `${row.category} (${state.reviewCatIdx + 1} / ${totalCats})`;
+  $('btn-prev-cat').disabled = state.reviewCatIdx === 0;
+  $('btn-next-cat').disabled = state.reviewCatIdx >= totalCats - 1;
+
   if (canManageJudge) {
     bList.querySelectorAll('.override-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1254,6 +1312,61 @@ function showPodiumScreen(payload, withCelebration = true) {
       });
     });
   }
+}
+
+// ==================== KAHOOT TARZI BÜYÜK FİNAL LİDERLİK PANOSU ====================
+function showFinaleScreen() {
+  showScreen('finale');
+  sfx.fanfare();
+  spawnConfetti();
+  setTimeout(spawnConfetti, 650);
+
+  const sorted = [...state.players].sort((a, b) => b.score - a.score);
+  const champ = sorted[0];
+
+  $('finale-headline').textContent = champ
+    ? `👑 Şampiyon: ${champ.avatar} ${champ.name}!`
+    : '🏆 Oyun Tamamlandı!';
+  $('finale-sub').textContent = champ
+    ? `${state.totalRounds} tur sonunda ${champ.score} yıldızla zirvede! Harika bir yarışmaydı! 🎉`
+    : 'Tüm turlar tamamlandı! 🎉';
+
+  const top3 = sorted.slice(0, 3);
+  const order = [
+    top3[1] ? { rank: 2, medal: '🥈', p: top3[1] } : null,
+    top3[0] ? { rank: 1, medal: '🥇', p: top3[0] } : null,
+    top3[2] ? { rank: 3, medal: '🥉', p: top3[2] } : null
+  ].filter(Boolean);
+
+  const podWrap = $('kahoot-podium');
+  podWrap.innerHTML = '';
+  order.forEach((item) => {
+    const isMe = item.p.id === state.myId;
+    const col = document.createElement('div');
+    col.className = `kahoot-col rank-${item.rank}`;
+    col.innerHTML = `
+      ${item.rank === 1 ? '<div class="kahoot-crown">👑</div>' : ''}
+      <div class="kahoot-avatar" style="background:${item.p.color};">${item.p.avatar}</div>
+      <div class="kahoot-name">${item.p.name}${isMe ? ' (Sen)' : ''}</div>
+      <div class="kahoot-score">${item.p.score} ⭐</div>
+      <div class="kahoot-block">
+        <div style="font-size:24px;">${item.medal}</div>
+        <div class="kahoot-rank-num">${item.rank}</div>
+      </div>
+    `;
+    podWrap.appendChild(col);
+  });
+
+  const runnersWrap = $('kahoot-runners');
+  runnersWrap.innerHTML = '';
+  sorted.slice(3).forEach((p, idx) => {
+    const pill = document.createElement('div');
+    pill.className = 'kahoot-runner-pill';
+    pill.innerHTML = `<span>${idx + 4}.</span><span>${p.avatar} ${p.name}</span><span style="color:#FEF08A;">${p.score} ⭐</span>`;
+    runnersWrap.appendChild(pill);
+  });
+
+  $('btn-finale-restart').style.display = state.isHost ? 'inline-flex' : 'none';
 }
 
 // ==================== BOT EKLEME & OLAYLAR ====================
@@ -1428,6 +1541,23 @@ function bindEvents() {
     renderLobbyPlayers();
   });
 
+  // Adım Adım Kategori Kontrolü butonları
+  $('btn-prev-cat').addEventListener('click', () => {
+    if (!state.lastBreakdown || state.reviewCatIdx <= 0) return;
+    sfx.pop();
+    state.reviewCatIdx -= 1;
+    renderReviewCategoryStep(state.lastBreakdown);
+    if (state.isHost) net.broadcast({ type: 'review_step', idx: state.reviewCatIdx });
+  });
+
+  $('btn-next-cat').addEventListener('click', () => {
+    if (!state.lastBreakdown || state.reviewCatIdx >= state.lastBreakdown.breakdown.length - 1) return;
+    sfx.pop();
+    state.reviewCatIdx += 1;
+    renderReviewCategoryStep(state.lastBreakdown);
+    if (state.isHost) net.broadcast({ type: 'review_step', idx: state.reviewCatIdx });
+  });
+
   // Podyum aksiyonları
   $('btn-podium-restart').addEventListener('click', () => {
     if (!state.isHost) return;
@@ -1439,10 +1569,32 @@ function bindEvents() {
   $('btn-next-round').addEventListener('click', () => {
     sfx.pop();
     if (state.currentRound >= state.totalRounds) {
-      startNewGameAsHost();
+      if (state.isHost) net.broadcast({ type: 'show_finale' });
+      showFinaleScreen();
     } else {
       startNextRoundAsHost();
     }
+  });
+
+  // Kahoot Büyük Final butonları
+  $('btn-finale-review').addEventListener('click', () => {
+    sfx.pop();
+    if (state.lastBreakdown) showPodiumScreen(state.lastBreakdown, false);
+  });
+
+  $('btn-finale-lobby').addEventListener('click', () => {
+    sfx.pop();
+    stopRoundTimers();
+    if (state.isHost) net.broadcast({ type: 'back_to_lobby' });
+    showScreen('lobby');
+    renderLobbyPlayers();
+  });
+
+  $('btn-finale-restart').addEventListener('click', () => {
+    if (!state.isHost) return;
+    sfx.pop();
+    showToast('🔁 Yeni oyun başlıyor!');
+    startNewGameAsHost();
   });
 
   $('btn-back-lobby').addEventListener('click', () => {
