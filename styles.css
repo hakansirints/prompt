@@ -1391,6 +1391,278 @@ h1, h2, h3, .font-display {
   width: 100%;
 }
 
+/* ================= 0. DÜNYANI SEÇ! KARŞILAMA EKRANI ================= */
+.welcome-stage {
+  height: 100%;
+  min-height: calc(100dvh - 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 26px;
+  border-radius: 28px;
+  background: linear-gradient(155deg, #E0F2FE 0%, #FFF9EC 52%, #FCE7F3 100%);
+  border: 3px solid #FDE68A;
+  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.08);
+}
+
+.welcome-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #FFD23F;
+  color: #1E293B;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 3px 0 #E5A800;
+}
+
+.welcome-title {
+  font-size: 34px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.15;
+}
+
+.welcome-sub {
+  font-size: 15px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 1180px;
+}
+
+.world-card {
+  text-align: left;
+  border-radius: 24px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  min-height: 250px;
+}
+.world-card:hover { transform: translateY(-6px); }
+.world-card:active { transform: translateY(2px); }
+
+.world-emoji { font-size: 46px; line-height: 1; }
+.world-name { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 21px; }
+.world-desc { font-size: 13px; font-weight: 700; line-height: 1.4; opacity: 0.88; flex: 1; }
+.world-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  width: fit-content;
+}
+
+.world-park {
+  background: linear-gradient(160deg, #FEF9C3 0%, #FFE4E6 100%);
+  border: 3px solid #F59E0B;
+  box-shadow: 0 7px 0 #D97706;
+  color: #1E293B;
+}
+.world-park .world-cta { background: #FFFFFF; color: #B45309; }
+
+.world-notebook {
+  background-color: #FFFDF7;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 3px solid #60A5FA;
+  box-shadow: 0 7px 0 #2563EB;
+  color: #1E3A8A;
+}
+.world-notebook .world-cta { background: #FEF08A; color: #854D0E; }
+
+.world-space {
+  background: radial-gradient(circle at 20% 20%, #4C1D95 0%, #1E1B4B 65%, #0F172A 100%);
+  border: 3px solid #A78BFA;
+  box-shadow: 0 7px 0 #5B21B6;
+  color: #FFFFFF;
+}
+.world-space .world-cta { background: #FFD23F; color: #1E1B4B; }
+
+.world-wizard {
+  background: linear-gradient(160deg, #ECFDF5 0%, #E0F2FE 100%);
+  border: 3px solid #2ECC71;
+  box-shadow: 0 7px 0 #15803D;
+  color: #064E3B;
+}
+.world-wizard .world-cta { background: #15803D; color: #FFFFFF; }
+
+.welcome-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ================= 4 DİNAMİK OYUN TEMASI ================= */
+
+/* TEMA 1: 🎪 OYUN PARKI */
+body[data-theme="park"] {
+  background: linear-gradient(155deg, #E0F2FE 0%, #FFF9EC 52%, #FCE7F3 100%);
+}
+
+/* TEMA 2: 📓 KARELİ DEFTER */
+body[data-theme="notebook"] {
+  background-color: #FFFDF7;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+body[data-theme="notebook"] .bg-blobs { display: none; }
+body[data-theme="notebook"] .card {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #93C5FD;
+  box-shadow: 0 5px 0 rgba(147, 197, 253, 0.45);
+}
+body[data-theme="notebook"] .room-code-strip {
+  background: #FEF08A;
+  border-color: #EAB308;
+  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.22);
+}
+
+/* TEMA 3: 🚀 UZAY ARENASI (KAHOOT TARZI PARLAK GECE) */
+body[data-theme="space"] {
+  background: radial-gradient(circle at 20% 15%, #4C1D95 0%, #1E1B4B 55%, #0F172A 100%);
+  color: #F8FAFC;
+}
+body[data-theme="space"] .bg-blobs { opacity: 0.2; }
+body[data-theme="space"] .card,
+body[data-theme="space"] .timer-card {
+  background: rgba(30, 27, 75, 0.82);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #F8FAFC;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+}
+body[data-theme="space"] .brand-sub,
+body[data-theme="space"] .player-status,
+body[data-theme="space"] .opt-group-label,
+body[data-theme="space"] .cat-foot,
+body[data-theme="space"] .entry-reason {
+  color: #C4B5FD !important;
+}
+body[data-theme="space"] .setting-group-card,
+body[data-theme="space"] .player-pill,
+body[data-theme="space"] .review-answer-card,
+body[data-theme="space"] .round-stepper {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(167, 139, 250, 0.35);
+  color: #F8FAFC;
+}
+body[data-theme="space"] .player-pill.me,
+body[data-theme="space"] .review-answer-card.me {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38BDF8;
+}
+body[data-theme="space"] .text-input,
+body[data-theme="space"] .cat-input,
+body[data-theme="space"] .code-mini-input {
+  background: rgba(15, 23, 42, 0.72);
+  color: #FFFFFF;
+  border-color: #818CF8;
+}
+body[data-theme="space"] .mode-tab:not(.active),
+body[data-theme="space"] .opt-chip:not(.active),
+body[data-theme="space"] .btn-soft,
+body[data-theme="space"] .icon-btn,
+body[data-theme="space"] .emoji-btn,
+body[data-theme="space"] .review-cat-tab:not(.active),
+body[data-theme="space"] .btn-dashed,
+body[data-theme="space"] .mini-preset-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #E2E8F0;
+  border-color: rgba(167, 139, 250, 0.4);
+}
+body[data-theme="space"] .preset-accordion {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(167, 139, 250, 0.5);
+}
+body[data-theme="space"] .preset-accordion-btn { color: #FEF08A; }
+body[data-theme="space"] .preset-item {
+  background: rgba(15, 23, 42, 0.75);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+body[data-theme="space"] .preset-meta { color: #C4B5FD; }
+body[data-theme="space"] .room-code-strip {
+  background: rgba(255, 210, 63, 0.16);
+  border-color: #FFD23F;
+}
+body[data-theme="space"] .room-code-big { color: #FEF08A; }
+body[data-theme="space"] .join-strip {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: #38BDF8;
+}
+body[data-theme="space"] .start-card,
+body[data-theme="space"] .letter-card,
+body[data-theme="space"] .mascot-card {
+  background: rgba(255, 210, 63, 0.14);
+  border-color: #FFD23F;
+  box-shadow: 0 5px 0 rgba(217, 119, 6, 0.55);
+}
+body[data-theme="space"] .mascot-msg,
+body[data-theme="space"] .review-word-big,
+body[data-theme="space"] .entry-player-tag {
+  color: #FFFFFF !important;
+}
+body[data-theme="space"] .cat-card {
+  background: rgba(30, 27, 75, 0.9);
+  color: #FFFFFF;
+}
+body[data-theme="space"] .powerups-card {
+  background: rgba(139, 92, 246, 0.22);
+  border-color: #A78BFA;
+}
+body[data-theme="space"] .power-chip {
+  background: rgba(15, 23, 42, 0.8);
+  color: #FFFFFF;
+}
+body[data-theme="space"] .combo-banner {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38BDF8;
+  color: #E0F2FE;
+}
+body[data-theme="space"] .net-status { color: #7DD3FC; }
+
+/* TEMA 4: 🧭 3 ADIM SİHİRBAZI (FERAH NANE-GÜNEŞ) */
+body[data-theme="wizard"] {
+  background: linear-gradient(180deg, #ECFDF5 0%, #FFFBEB 100%);
+}
+body[data-theme="wizard"] .card {
+  border-color: #86EFAC;
+  box-shadow: 0 5px 0 rgba(134, 239, 172, 0.45);
+}
+
 /* Masaüstünde (1081px+) tüm ekranların kaydırmasız sığması için sıkı dikey kontrol */
 @media (min-width: 1081px) and (min-height: 660px) {
   body { overflow-y: hidden; }
@@ -1413,7 +1685,7 @@ h1, h2, h3, .font-display {
     height: 100%;
     justify-content: space-between;
   }
-  .kahoot-stage {
+  .kahoot-stage, .welcome-stage {
     min-height: 0;
     height: 100%;
   }
@@ -1744,6 +2016,7 @@ h1, h2, h3, .font-display {
 /* ================= RESPONSIVE: TABLET (<= 1080px) ================= */
 @media (max-width: 1080px) {
   .lobby-grid, .play-area, .podium-grid { grid-template-columns: 1fr; }
+  .world-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-strip { grid-template-columns: 1fr 1fr; }
   .powerups-card { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
   .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1762,7 +2035,10 @@ h1, h2, h3, .font-display {
   .power-row { display: grid; grid-template-columns: 1fr 1fr; }
   .power-chip { justify-content: center; min-height: 44px; }
 
-  .cards-grid { grid-template-columns: 1fr; gap: 10px; }
+  .cards-grid, .world-grid { grid-template-columns: 1fr; gap: 10px; }
+  .welcome-stage { padding: 16px 14px; min-height: auto; }
+  .welcome-title { font-size: 24px; }
+  .world-card { min-height: auto; padding: 14px; }
   .mode-tabs, .host-settings-top-grid, .preset-cards-grid { grid-template-columns: 1fr; }
   .mode-tab, .btn-3d, .btn-soft, .opt-chip, .cat-toggle { min-height: 42px; }
 

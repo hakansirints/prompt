@@ -42,7 +42,8 @@ const state = {
   categories: ['İsim', 'Şehir', 'Hayvan', 'Bitki', 'Eşya'],
 
   // Canlı oyun
-  phase: 'lobby', // 'lobby' | 'playing' | 'podium'
+  theme: localStorage.getItem('ish_theme') || 'park',
+  phase: 'welcome', // 'welcome' | 'lobby' | 'playing' | 'podium' | 'finale'
   currentRound: 0,
   usedLetters: [],
   currentLetter: 'M',
@@ -69,8 +70,16 @@ const state = {
 // ==================== DOM YARDIMCILARI ====================
 const $ = (id) => document.getElementById(id);
 
+function applyTheme(themeKey) {
+  const valid = ['park', 'notebook', 'space', 'wizard'].includes(themeKey) ? themeKey : 'park';
+  state.theme = valid;
+  document.body.dataset.theme = valid;
+  try { localStorage.setItem('ish_theme', valid); } catch (_) {}
+}
+
 function showScreen(name) {
   state.phase = name;
+  $('screen-welcome').classList.toggle('hidden', name !== 'welcome');
   $('screen-lobby').classList.toggle('hidden', name !== 'lobby');
   $('screen-game').classList.toggle('hidden', name !== 'playing');
   $('screen-podium').classList.toggle('hidden', name !== 'podium');
@@ -1417,6 +1426,22 @@ function addBotFriend() {
 }
 
 function bindEvents() {
+  // Dünyanı Seç! Karşılama Kartları
+  document.querySelectorAll('[data-pick-theme]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const chosen = card.dataset.pickTheme;
+      sfx.success();
+      applyTheme(chosen);
+      showScreen('lobby');
+    });
+  });
+
+  // Lobiden Dünya Değiştir butonu
+  $('btn-change-theme').addEventListener('click', () => {
+    sfx.pop();
+    showScreen('welcome');
+  });
+
   // İsim değişimi
   $('player-name-input').value = state.myName;
   $('player-name-input').addEventListener('input', (e) => {
@@ -1741,15 +1766,20 @@ function init() {
 
   $('lobby-room-code').textContent = state.roomCode;
 
-  // URL'de ?oda=XXXX varsa otomatik Katılımcı sekmesinde aç!
+  // Kayıtlı temayı hazırla
+  applyTheme(state.theme);
+
+  // URL'de ?oda=XXXX varsa doğrudan Katılımcı sekmesinde aç; yoksa "Dünyanı Seç!" ile başla!
   const params = new URLSearchParams(window.location.search);
   const invitedCode = (params.get('oda') || '').trim().toUpperCase();
   if (invitedCode.length === 4) {
+    showScreen('lobby');
     setLobbyMode('join');
     $('join-code-input').value = invitedCode;
     $('net-status').textContent = `🎉 ${invitedCode} odasına davet edildin! "🚪 Odaya Katıl!" butonuna bas.`;
   } else {
-    // PeerJS yüklenince odayı otomatik aç
+    showScreen('welcome');
+    // PeerJS yüklenince odayı arka planda hazırla
     const startHosting = () => {
       if (state.mode === 'host') {
         net.hostRoom(state.roomCode);

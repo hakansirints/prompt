@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
   <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script defer src="js/words.js?v=11"></script>
-  <script defer src="js/sounds.js?v=11"></script>
-  <script defer src="js/multiplayer.js?v=11"></script>
-  <script defer src="js/app.js?v=11"></script>
+  <script defer src="js/words.js?v=13"></script>
+  <script defer src="js/sounds.js?v=13"></script>
+  <script defer src="js/multiplayer.js?v=13"></script>
+  <script defer src="js/app.js?v=13"></script>
 </head>
 <body>
   <div class="bg-blobs" aria-hidden="true">
@@ -23,8 +23,60 @@
   </div>
 
   <main class="app-shell">
+    <!-- ==================== 0. DÜNYANI SEÇ! KARŞILAMA EKRANI ==================== -->
+    <section id="screen-welcome" class="screen">
+      <div class="welcome-stage">
+        <header class="welcome-header">
+          <div class="welcome-brand-pill">
+            <span>⭐</span>
+            <span>İSİM ŞEHİR HAYVAN · NEŞELİ KELİME YARIŞI</span>
+          </div>
+          <h1 class="welcome-title">Önce Oyun Dünyanı Seç!</h1>
+          <p class="welcome-sub">Hangi temada oynamak istersin? Bir karta tıkla ve o dünyayla lobiye ışınlan ✨</p>
+        </header>
+
+        <div class="world-grid">
+          <button type="button" class="world-card world-park" data-pick-theme="park">
+            <div class="world-emoji">🎪</div>
+            <div class="world-name">Oyun Parkı</div>
+            <div class="world-desc">Neşeli gökyüzü renkleri, 3D oyuncak butonlar ve sıcacık oyun havası!</div>
+            <span class="world-cta">Bu Dünyaya Gir →</span>
+          </button>
+
+          <button type="button" class="world-card world-notebook" data-pick-theme="notebook">
+            <div class="world-emoji">📓</div>
+            <div class="world-name">Kareli Defter</div>
+            <div class="world-desc">Gerçek kareli okul defteri, sarı post-it oda kodu ve kağıt-kalem ruhu!</div>
+            <span class="world-cta">Defteri Aç →</span>
+          </button>
+
+          <button type="button" class="world-card world-space" data-pick-theme="space">
+            <div class="world-emoji">🚀</div>
+            <div class="world-name">Uzay Arenası</div>
+            <div class="world-desc">Kahoot tarzı parlak gece sahnesi, neon kartlar ve yıldızlı heyecan!</div>
+            <span class="world-cta">Arenaya Uç →</span>
+          </button>
+
+          <button type="button" class="world-card world-wizard" data-pick-theme="wizard">
+            <div class="world-emoji">🧭</div>
+            <div class="world-name">3 Adım Sihirbazı</div>
+            <div class="world-desc">Ferah nane-güneş renkleri ve çok net, göz yormayan düzenli görünüm!</div>
+            <span class="world-cta">Hemen Başla →</span>
+          </button>
+        </div>
+
+        <footer class="welcome-footer">
+          <span class="pill pill-mint">🌐 Veritabanısız · Farklı Cihazlardan Oda Koduyla Oyna</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="icon-btn js-sound-btn" title="Sesi Aç/Kapat">🔊</button>
+            <button type="button" class="icon-btn js-rules-btn" title="Oyun Kuralları">❓</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
     <!-- ==================== 1. LOBİ EKRANI ==================== -->
-    <section id="screen-lobby" class="screen">
+    <section id="screen-lobby" class="screen hidden">
       <header class="card top-bar">
         <div class="brand-group">
           <div class="logo-badge" aria-hidden="true">
@@ -41,6 +93,7 @@
         <span class="pill pill-mint">🌐 Farklı Cihazlardan Anında Oyna (Kayıt Yok!)</span>
 
         <div class="top-right">
+          <button type="button" id="btn-change-theme" class="btn-soft" style="padding:7px 12px;font-size:13px;" title="Oyun dünyasını / temayı değiştir">🎨 Dünya Değiştir</button>
           <button type="button" class="icon-btn js-sound-btn" title="Sesi Aç/Kapat">🔊</button>
           <button type="button" class="icon-btn js-rules-btn" title="Oyun Kuralları">❓</button>
         </div>
