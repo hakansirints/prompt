@@ -361,10 +361,133 @@ h1, h2, h3, .font-display {
   border-radius: 14px;
   padding: 10px 14px;
 }
+.lobby-settings-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lobby-settings-wrap.hidden {
+  display: none !important;
+}
 .lobby-settings-wrap.locked {
   opacity: 0.65;
   pointer-events: none;
 }
+
+/* Açılır Hazır Oyun Paketleri (Seçenek B) */
+.preset-accordion {
+  border: 2px solid #DDD6FE;
+  border-radius: 14px;
+  background: #FAF5FF;
+  overflow: hidden;
+}
+.preset-accordion-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #5B21B6;
+  cursor: pointer;
+}
+.preset-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #EDE9FE;
+  color: #6D28D9;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+}
+.preset-chevron {
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+.preset-accordion-btn[aria-expanded="true"] .preset-chevron {
+  transform: rotate(180deg);
+}
+.preset-drawer {
+  padding: 0 10px 10px;
+  animation: fadeSlideIn 0.18s ease-out;
+}
+.preset-drawer.hidden { display: none; }
+.preset-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.preset-item {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.preset-item:hover { border-color: #A78BFA; transform: translateY(-1px); }
+.preset-item.active {
+  border-color: #6D28D9;
+  background: #F5F3FF;
+  box-shadow: 0 3px 0 #DDD6FE;
+}
+.preset-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748B;
+  margin-top: 2px;
+}
+
+/* Seçenek A: 1-2-3 Gruplu Ayar Kartları */
+.host-settings-top-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 10px;
+}
+.setting-group-card {
+  background: #F8FAFC;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setting-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.setting-mini-badge {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #EDE9FE;
+  color: #6D28D9;
+}
+.mini-preset-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #475569;
+  cursor: pointer;
+}
+.mini-preset-btn:hover { border-color: #38BDF8; color: #0369A1; }
 
 .timer-card.panic {
   background: #FFF1F2;
@@ -1639,7 +1762,7 @@ h1, h2, h3, .font-display {
   .power-chip { justify-content: center; min-height: 44px; }
 
   .cards-grid { grid-template-columns: 1fr; gap: 10px; }
-  .mode-tabs { grid-template-columns: 1fr; }
+  .mode-tabs, .host-settings-top-grid, .preset-cards-grid { grid-template-columns: 1fr; }
   .mode-tab, .btn-3d, .btn-soft, .opt-chip, .cat-toggle { min-height: 42px; }
 
   .room-code-strip { flex-direction: column; align-items: stretch; text-align: center; }

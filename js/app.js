@@ -376,11 +376,37 @@ function renderOptionChips() {
       btn.textContent = active ? `${val} sn ✓` : `${val} sn`;
     }
   });
+  const rBadge = $('host-round-badge');
+  if (rBadge) rBadge.textContent = `${state.totalRounds} Tur`;
+  const tBadge = $('host-time-badge');
+  if (tBadge) tBadge.textContent = state.durationSec === 0 ? '♾️ Süresiz' : `${state.durationSec} sn`;
+  updatePresetActiveState();
+}
+
+function updatePresetActiveState() {
+  const is5 = state.categories.length === 5 && ['İsim', 'Şehir', 'Hayvan', 'Bitki', 'Eşya'].every((c) => state.categories.includes(c));
+  const is7 = state.categories.length === ALL_CATEGORIES.length;
+  let activeKey = '';
+  let label = 'Özel Ayar';
+  if (state.totalRounds === 3 && state.durationSec === 45 && is5) {
+    activeKey = 'fast'; label = '⚡ Hızlı Yarış';
+  } else if (state.totalRounds === 5 && state.durationSec === 60 && is5) {
+    activeKey = 'classic'; label = '🌟 Klasik Oyun';
+  } else if (state.totalRounds === 5 && state.durationSec === 0 && is7) {
+    activeKey = 'relax'; label = '🛋️ Rahat & Süresiz';
+  }
+  const badge = $('preset-active-label');
+  if (badge) badge.textContent = label;
+  document.querySelectorAll('.preset-item').forEach((item) => {
+    item.classList.toggle('active', item.dataset.preset === activeKey);
+  });
 }
 
 function renderCategoryToggles() {
   const wrap = $('category-toggles');
   wrap.innerHTML = '';
+  const countEl = $('host-cat-count');
+  if (countEl) countEl.textContent = `(${state.categories.length} / ${ALL_CATEGORIES.length} seçili)`;
   ALL_CATEGORIES.forEach((cat) => {
     const meta = CATEGORY_META[cat];
     const active = state.categories.includes(cat);
@@ -403,6 +429,7 @@ function renderCategoryToggles() {
         state.categories.push(cat);
       }
       renderCategoryToggles();
+      updatePresetActiveState();
       syncLobbyToGuests();
     });
     wrap.appendChild(btn);
@@ -519,6 +546,7 @@ function setLobbyMode(mode) {
 
   $('host-code-panel').classList.toggle('hidden', mode !== 'host');
   $('join-code-panel').classList.toggle('hidden', mode !== 'join');
+  $('lobby-game-settings').classList.toggle('hidden', mode !== 'host');
   $('net-status').style.display = mode === 'solo' ? 'none' : 'block';
 
   if (mode === 'host') {
@@ -1471,6 +1499,59 @@ function bindEvents() {
     renderLobbyPlayers();
     updateHostControlsLock();
     showToast('Odadan ayrıldın.');
+  });
+
+  // Açılır Hazır Oyun Paketleri (Seçenek B)
+  $('btn-toggle-presets').addEventListener('click', () => {
+    sfx.pop();
+    const drawer = $('preset-drawer');
+    const isOpen = !drawer.classList.contains('hidden');
+    drawer.classList.toggle('hidden', isOpen);
+    $('btn-toggle-presets').setAttribute('aria-expanded', String(!isOpen));
+  });
+
+  const PRESETS = {
+    fast: { rounds: 3, duration: 45, cats: ['İsim', 'Şehir', 'Hayvan', 'Bitki', 'Eşya'], name: '⚡ Hızlı Yarış' },
+    classic: { rounds: 5, duration: 60, cats: ['İsim', 'Şehir', 'Hayvan', 'Bitki', 'Eşya'], name: '🌟 Klasik Oyun' },
+    relax: { rounds: 5, duration: 0, cats: [...ALL_CATEGORIES], name: '🛋️ Rahat & Süresiz' }
+  };
+
+  document.querySelectorAll('.preset-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.isHost) return;
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      sfx.success();
+      state.totalRounds = p.rounds;
+      state.durationSec = p.duration;
+      state.categories = [...p.cats];
+      renderOptionChips();
+      renderCategoryToggles();
+      updatePresetActiveState();
+      syncLobbyToGuests();
+      $('preset-drawer').classList.add('hidden');
+      $('btn-toggle-presets').setAttribute('aria-expanded', 'false');
+      showToast(`${p.name} paketi seçildi!`);
+    });
+  });
+
+  // Kategori hızlı seçim butonları
+  $('btn-cats-classic5').addEventListener('click', () => {
+    if (!state.isHost) return;
+    sfx.pop();
+    state.categories = ['İsim', 'Şehir', 'Hayvan', 'Bitki', 'Eşya'];
+    renderCategoryToggles();
+    updatePresetActiveState();
+    syncLobbyToGuests();
+  });
+
+  $('btn-cats-all').addEventListener('click', () => {
+    if (!state.isHost) return;
+    sfx.pop();
+    state.categories = [...ALL_CATEGORIES];
+    renderCategoryToggles();
+    updatePresetActiveState();
+    syncLobbyToGuests();
   });
 
   // Tur sayısı & Süre

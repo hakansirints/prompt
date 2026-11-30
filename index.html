@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script defer src="js/words.js?v=10"></script>
-  <script defer src="js/sounds.js?v=10"></script>
-  <script defer src="js/multiplayer.js?v=10"></script>
-  <script defer src="js/app.js?v=10"></script>
+  <script defer src="js/words.js?v=11"></script>
+  <script defer src="js/sounds.js?v=11"></script>
+  <script defer src="js/multiplayer.js?v=11"></script>
+  <script defer src="js/app.js?v=11"></script>
 </head>
 <body>
   <div class="bg-blobs" aria-hidden="true">
@@ -102,17 +102,49 @@
             <div id="net-status" class="net-status">Oda hazırlanıyor...</div>
 
             <div id="lobby-game-settings" class="lobby-settings-wrap">
-              <div class="options-row">
-                <div>
-                  <div class="opt-group-label">🎯 Tur Sayısı</div>
+              <!-- Tıklandığında Aşağı Doğru Açılan Hazır Oyun Paketleri (Seçenek B) -->
+              <div class="preset-accordion">
+                <button type="button" id="btn-toggle-presets" class="preset-accordion-btn" aria-expanded="false">
+                  <span>✨ Hazır Oyun Paketleri <span id="preset-active-label" class="preset-badge">Klasik Oyun</span></span>
+                  <span id="preset-chevron" class="preset-chevron">▾</span>
+                </button>
+                <div id="preset-drawer" class="preset-drawer hidden">
+                  <div class="preset-cards-grid">
+                    <button type="button" class="preset-item" data-preset="fast">
+                      <div class="font-display" style="font-weight:700;font-size:14px;color:#C2410C;">⚡ Hızlı Yarış</div>
+                      <div class="preset-meta">3 Tur · 45 sn · 5 Kategori</div>
+                    </button>
+                    <button type="button" class="preset-item active" data-preset="classic">
+                      <div class="font-display" style="font-weight:700;font-size:14px;color:#15803D;">🌟 Klasik Oyun</div>
+                      <div class="preset-meta">5 Tur · 60 sn · 5 Kategori</div>
+                    </button>
+                    <button type="button" class="preset-item" data-preset="relax">
+                      <div class="font-display" style="font-weight:700;font-size:14px;color:#0369A1;">🛋️ Rahat &amp; Süresiz</div>
+                      <div class="preset-meta">5 Tur · ♾️ Süresiz · 7 Kategori</div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Seçenek A: 1-2-3 Gruplu Ayar Kartları -->
+              <div class="host-settings-top-grid">
+                <div class="setting-group-card">
+                  <div class="setting-group-head">
+                    <span class="opt-group-label" style="margin:0;">🎯 1. Kaç Tur?</span>
+                    <span id="host-round-badge" class="setting-mini-badge">5 Tur</span>
+                  </div>
                   <div id="rounds-chips" class="chip-row">
                     <button type="button" class="opt-chip" data-rounds="3">3 Tur</button>
                     <button type="button" class="opt-chip active" data-rounds="5">5 Tur ✓</button>
                     <button type="button" class="opt-chip" data-rounds="8">8 Tur</button>
                   </div>
                 </div>
-                <div>
-                  <div class="opt-group-label">⏱ Tur Süresi</div>
+
+                <div class="setting-group-card">
+                  <div class="setting-group-head">
+                    <span class="opt-group-label" style="margin:0;">⏱ 2. Süre Kuralı</span>
+                    <span id="host-time-badge" class="setting-mini-badge">60 sn</span>
+                  </div>
                   <div id="duration-chips" class="chip-row">
                     <button type="button" class="opt-chip" data-duration="45">45 sn</button>
                     <button type="button" class="opt-chip active" data-duration="60">60 sn ✓</button>
@@ -122,8 +154,14 @@
                 </div>
               </div>
 
-              <div style="margin-top:10px;">
-                <div class="opt-group-label">📚 Kategoriler (En az 3 tane seçili olmalı)</div>
+              <div class="setting-group-card">
+                <div class="setting-group-head">
+                  <span class="opt-group-label" style="margin:0;">📚 3. Kategoriler <span id="host-cat-count" style="font-weight:700;color:#64748B;">(5 / 7 seçili)</span></span>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" id="btn-cats-classic5" class="mini-preset-btn">Klasik 5'li</button>
+                    <button type="button" id="btn-cats-all" class="mini-preset-btn">Hepsini Seç</button>
+                  </div>
+                </div>
                 <div id="category-toggles" class="chip-row"></div>
               </div>
             </div>
