@@ -528,15 +528,16 @@ h1, h2, h3, .font-display {
 }
 
 .code-mini-input {
-  width: 112px;
-  padding: 8px 10px;
+  width: 158px;
+  padding: 8px 12px;
   border-radius: 12px;
   border: 2px solid #CBD5E1;
   font-family: 'Fredoka', sans-serif;
   font-weight: 700;
   font-size: 15px;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  text-align: center;
+  letter-spacing: 1.5px;
   outline: none;
 }
 .code-mini-input:focus { border-color: #F59E0B; }
